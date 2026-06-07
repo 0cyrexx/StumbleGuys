@@ -1,0 +1,271 @@
+-- Stumble Guys Cheat Script
+local player = game.Players.LocalPlayer
+local character = player.Character
+local humanoid = character.Humanoid
+
+-- Fly Funktion
+local flyEnabled = false
+local flySpeed = 50
+
+function toggleFly()
+    flyEnabled = not flyEnabled
+    if flyEnabled then
+        local bv = Instance.new("BodyVelocity")
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        bv.Velocity = Vector3.new(0, 0, 0)
+        bv.Parent = humanoid.RootPart
+        _G.flyBV = bv
+        
+        local bg = Instance.new("BodyGyro")
+        bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+        bg.P = 10000
+        bg.Parent = humanoid.RootPart
+        _G.flyBG = bg
+    else
+        if _G.flyBV then _G.flyBV:Destroy() end
+        if _G.flyBG then _G.flyBG:Destroy() end
+    end
+end
+
+-- NoClip Funktion
+local noclipEnabled = false
+
+function toggleNoclip()
+    noclipEnabled = not noclipEnabled
+    if noclipEnabled then
+        game:GetService("RunService").Stepped:Connect(function()
+            if noclipEnabled then
+                for _, part in pairs(character:GetDescendants()) do
+                    if part:IsA("BasePart") and part.CanCollide == true then
+                        part.CanCollide = false
+                    end
+                end
+            end
+        end)
+    end
+end
+
+-- Speed Funktion
+local speedEnabled = false
+local speedMultiplier = 3
+
+function toggleSpeed()
+    speedEnabled = not speedEnabled
+    if speedEnabled then
+        humanoid.WalkSpeed = humanoid.WalkSpeed * speedMultiplier
+    else
+        humanoid.WalkSpeed = humanoid.WalkSpeed / speedMultiplier
+    end
+end
+
+-- Steuerung für Fly
+game:GetService("UserInputService").InputBegan:Connect(function(input)
+    if flyEnabled then
+        if input.KeyCode == Enum.KeyCode.W then
+            _G.flyBV.Velocity = humanoid.RootPart.CFrame.lookVector * flySpeed
+        elseif input.KeyCode == Enum.KeyCode.S then
+            _G.flyBV.Velocity = humanoid.RootPart.CFrame.lookVector * -flySpeed
+        elseif input.KeyCode == Enum.KeyCode.A then
+            _G.flyBV.Velocity = humanoid.RootPart.CFrame.RightVector * -flySpeed
+        elseif input.KeyCode == Enum.KeyCode.D then
+            _G.flyBV.Velocity = humanoid.RootPart.CFrame.RightVector * flySpeed
+        elseif input.KeyCode == Enum.KeyCode.Space then
+            _G.flyBV.Velocity = Vector3.new(0, flySpeed, 0)
+        elseif input.KeyCode == Enum.KeyCode.LeftShift then
+            _G.flyBV.Velocity = Vector3.new(0, -flySpeed, 0)
+        else
+            _G.flyBV.Velocity = Vector3.new(0, 0, 0)
+        end
+    end
+end)
+
+-- UI für einfache Steuerung
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = player.PlayerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 200, 0, 200)
+frame.Position = UDim2.new(0, 10, 0, 10)
+frame.BackgroundColor3 = Color3.new(0, 0, 0)
+frame.BackgroundTransparency = 0.5
+frame.Parent = screenGui
+
+local flyButton = Instance.new("TextButton")
+flyButton.Size = UDim2.new(0, 180, 0, 40)
+flyButton.Position = UDim2.new(0, 10, 0, 10)
+flyButton.Text = "Fly: OFF"
+flyButton.Parent = frame
+flyButton.MouseButton1Click:Connect(function()
+    toggleFly()
+    flyButton.Text = "Fly: " .. (flyEnabled and "ON" or "OFF")
+end)
+
+local noclipButton = Instance.new("TextButton")
+noclipButton.Size = UDim2.new(0, 180, 0, 40)
+noclipButton.Position = UDim2.new(0, 10, 0, 60)
+noclipButton.Text = "NoClip: OFF"
+noclipButton.Parent = frame
+noclipButton.MouseButton1Click:Connect(function()
+    toggleNoclip()
+    noclipButton.Text = "NoClip: " .. (noclipEnabled and "ON" or "OFF")
+end)
+
+local speedButton = Instance.new("TextButton")
+speedButton.Size = UDim2.new(0, 180, 0, 40)
+speedButton.Position = UDim2.new(0, 10, 0, 110)
+speedButton.Text = "Speed: OFF"
+speedButton.Parent = frame
+speedButton.MouseButton1Click:Connect(function()
+    toggleSpeed()
+    speedButton.Text = "Speed: " .. (speedEnabled and "ON" or "OFF")
+end)
+-- Teleportation Funktion
+local teleportEnabled = false
+local teleportDistance = 50
+
+function toggleTeleport()
+    teleportEnabled = not teleportEnabled
+    if teleportEnabled then
+        game:GetService("UserInputService").InputBegan:Connect(function(input)
+            if teleportEnabled and input.UserInputType == Enum.UserInputType.MouseButton2 then
+                local mouse = game.Players.LocalPlayer:GetMouse()
+                humanoid.RootPart.CFrame = CFrame.new(mouse.Hit.X, mouse.Hit.Y, mouse.Hit.Z)
+            end
+        end)
+    end
+end
+
+-- Jump Power Funktion
+local jumpEnabled = false
+local jumpMultiplier = 3
+
+function toggleJump()
+    jumpEnabled = not jumpEnabled
+    if jumpEnabled then
+        humanoid.JumpPower = humanoid.JumpPower * jumpMultiplier
+    else
+        humanoid.JumpPower = humanoid.JumpPower / jumpMultiplier
+    end
+end
+
+-- God Mode Funktion (Unverwundbarkeit)
+local godModeEnabled = false
+
+function toggleGodMode()
+    godModeEnabled = not godModeEnabled
+    if godModeEnabled then
+        humanoid.MaxHealth = math.huge
+        humanoid.Health = math.huge
+    else
+        humanoid.MaxHealth = 100
+        humanoid.Health = 100
+    end
+end
+
+-- Auto Win Funktion
+local autoWinEnabled = false
+
+function toggleAutoWin()
+    autoWinEnabled = not autoWinEnabled
+    if autoWinEnabled then
+        -- Finde das Ziel und teleportiere den Spieler dorthin
+        game:GetService("RunService").Stepped:Connect(function()
+            if autoWinEnabled then
+                for _, obj in pairs(workspace:GetDescendants()) do
+                    if obj.Name == "Finish" or obj.Name == "Goal" or obj.Name == "End" then
+                        humanoid.RootPart.CFrame = obj.CFrame
+                    end
+                end
+            end
+        end)
+    end
+end
+
+-- Erstelle zusätzliche Buttons für die neuen Funktionen
+
+local teleportButton = Instance.new("TextButton")
+teleportButton.Size = UDim2.new(0, 180, 0, 40)
+teleportButton.Position = UDim2.new(0, 10, 0, 160)
+teleportButton.Text = "Teleport: OFF"
+teleportButton.Parent = frame
+teleportButton.MouseButton1Click:Connect(function()
+    toggleTeleport()
+    teleportButton.Text = "Teleport: " .. (teleportEnabled and "ON" or "OFF")
+end)
+
+local jumpButton = Instance.new("TextButton")
+jumpButton.Size = UDim2.new(0, 180, 0, 40)
+jumpButton.Position = UDim2.new(0, 10, 0, 210)
+jumpButton.Text = "Jump: OFF"
+jumpButton.Parent = frame
+jumpButton.MouseButton1Click:Connect(function()
+    toggleJump()
+    jumpButton.Text = "Jump: " .. (jumpEnabled and "ON" or "OFF")
+end)
+
+local godModeButton = Instance.new("TextButton")
+godModeButton.Size = UDim2.new(0, 180, 0, 40)
+godModeButton.Position = UDim2.new(0, 10, 0, 260)
+godModeButton.Text = "God Mode: OFF"
+godModeButton.Parent = frame
+godModeButton.MouseButton1Click:Connect(function()
+    toggleGodMode()
+    godModeButton.Text = "God Mode: " .. (godModeEnabled and "ON" or "OFF")
+end)
+
+local autoWinButton = Instance.new("TextButton")
+autoWinButton.Size = UDim2.new(0, 180, 0, 40)
+autoWinButton.Position = UDim2.new(0, 10, 0, 310)
+autoWinButton.Text = "Auto Win: OFF"
+autoWinButton.Parent = frame
+autoWinButton.MouseButton1Click:Connect(function()
+    toggleAutoWin()
+    autoWinButton.Text = "Auto Win: " .. (autoWinEnabled and "ON" or "OFF")
+end)
+
+-- Info-Label mit Anweisungen
+local infoLabel = Instance.new("TextLabel")
+infoLabel.Size = UDim2.new(0, 180, 0, 60)
+infoLabel.Position = UDim2.new(0, 10, 0, 360)
+infoLabel.Text = "Rechtsklick für Teleport\nW/S/A/D für Fliegen\nLeertaste/Shift für Auf/Ab"
+infoLabel.TextColor3 = Color3.new(1, 1, 1)
+infoLabel.BackgroundTransparency = 1
+infoLabel.Parent = frame
+
+-- Mache den Frame verschiebbar
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+frame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = frame.Position
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+game:GetService("UserInputService").InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- Benachrichtigung beim Start
+local notification = Instance.new("TextLabel")
+notification.Size = UDim2.new(0, 300, 0, 50)
+notification.Position = UDim2.new(0.5, -150, 0, 50)
+notification.Text = "Stumble Guys Cheat Script geladen!"
+notification.TextColor3 = Color3.new(0, 1, 0)
+notification.BackgroundColor3 = Color3.new(0, 0, 0)
+notification.BackgroundTransparency = 0.3
+notification.Parent = screenGui
+
+game:GetService("Debris"):AddItem(notification, 3)
